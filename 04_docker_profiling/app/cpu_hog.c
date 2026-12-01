@@ -1,34 +1,54 @@
-/*
- * cpu_hog.c
- *
- * Simulates a CPU-bound workload: computes a large number of
- * square-root and modulo operations in an infinite loop.
- * Used to demonstrate how to profile a containerised application
- * from the *outside* without access to its source code.
- */
-
+#include <errno.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
 #include <unistd.h>
-#include <time.h>
 
-#define ITERATIONS 100000000UL
+#define DEFAULT_ITERATIONS 100000000UL
+#define DEFAULT_PASSES 6UL
+
+static unsigned long read_positive_env(const char *name, unsigned long fallback)
+{
+    const char *value = getenv(name);
+    if (value == NULL) {
+        return fallback;
+    }
+
+    char *end;
+    errno = 0;
+    unsigned long number = strtoul(value, &end, 10);
+
+    if (value[0] < '0' || value[0] > '9' ||
+        *end != '\0' || errno != 0 || number == 0) {
+        fprintf(stderr, "%s must be a positive integer\n", name);
+        exit(EXIT_FAILURE);
+    }
+
+    return number;
+}
 
 int main(void)
 {
-    printf("cpu_hog starting (PID %d) – press Ctrl-C to stop\n", getpid());
+    const unsigned long iterations =
+        read_positive_env("ITERATIONS", DEFAULT_ITERATIONS);
+    const unsigned long passes =
+        read_positive_env("PASSES", DEFAULT_PASSES);
+
+    printf("cpu_hog starting (PID %ld, %lu passes, %lu iterations per pass)\n",
+           (long)getpid(), passes, iterations);
     fflush(stdout);
 
-    unsigned long iteration = 0;
-    while (1) {
+    for (unsigned long pass = 0; pass < passes; ++pass) {
         volatile double acc = 0.0;
-        for (unsigned long i = 1; i <= ITERATIONS; i++) {
-            acc += sqrt((double)i) + (double)(i % 7919);
+
+        for (unsigned long i = 0; i < iterations; ++i) {
+            const unsigned long n = i + 1;
+            acc += sqrt((double)n) + (double)(n % 7919);
         }
-        iteration++;
-        printf("iteration %lu done  acc=%.2f\n", iteration, acc);
+
+        printf("iteration %lu done  acc=%.2f\n", pass + 1, acc);
         fflush(stdout);
     }
-    return 0;
+
+    return EXIT_SUCCESS;
 }
