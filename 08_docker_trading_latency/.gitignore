@@ -1,0 +1,6 @@
+/trade_server
+/results/
+/__pycache__/
+/latency.csv
+/latency.json
+/symbols/

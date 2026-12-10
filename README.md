@@ -15,6 +15,8 @@ that walks through profiling with **perf**, **Intel VTune**, **objdump**, and
 | [04_docker_profiling](04_docker_profiling/) | Detecting CPU/memory bottlenecks inside containers **without** application access (CSP scenario) | `docker stats`, `nsenter`, `perf`, `bpftrace`, `sysdig` |
 | [05_npu](05_npu/) | NPU stress with OpenVINO CNN inference on Intel NPU | VTune `npu` collection, OpenVINO |
 | [06_gpu](06_gpu/) | GPU stress with SYCL matrix multiplication on Intel integrated GPU | VTune `gpu-hotspots` collection, SYCL/oneAPI |
+| [07_mpi_openmp](07_mpi_openmp/) | Hybrid MPI/OpenMP: rank load imbalance and per-item OpenMP lock contention | VTune Hotspots, Threading, HPC Performance Characterization |
+| [08_docker_trading_latency](08_docker_trading_latency/) | Containerized request/response tail latency: periodic order-book mutex stalls | VTune host attach, Threading, Hotspots, p50/p99 latency |
 
 ## Prerequisites
 
